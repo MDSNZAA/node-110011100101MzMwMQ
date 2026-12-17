@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3301</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000000; color: #e5e5e5;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-weight: 300; overflow: hidden;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  #top-panel {
+    position: fixed; top: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 2.5s ease; z-index: 10;
+  }
+  #top-panel.visible { opacity: 1; pointer-events: auto; }
+  #answer-input {
+    background: transparent; border: none; border-bottom: 1px solid #444;
+    color: #ffffff; font-family: inherit; font-size: 20px; font-weight: 300;
+    letter-spacing: 6px; text-align: center; text-transform: uppercase;
+    padding: 8px 16px; width: 300px; outline: none; transition: border-color 0.3s;
+  }
+  #answer-input:focus { border-bottom-color: #ffffff; }
+  #timer { font-size: 15px; letter-spacing: 4px; color: #777777; }
+  #entity-container {
+    width: 340px; height: 340px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  svg { width: 100%; height: 100%; filter: contrast(130%); }
+  @keyframes tremor {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    15% { transform: translate(-4px, -3px) rotate(-1.5deg); }
+    30% { transform: translate(5px, 2px) rotate(1.5deg); }
+    45% { transform: translate(-5px, 4px) rotate(-1deg); }
+    60% { transform: translate(4px, -4px) rotate(1deg); }
+    75% { transform: translate(-3px, 2px) rotate(-2deg); }
+    90% { transform: translate(3px, -2px) rotate(2deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+  .trembling { animation: tremor 0.12s infinite; }
+  .tear { opacity: 0; fill: #ffffff; }
+  @keyframes weep {
+    0% { opacity: 0.9; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(65px); }
+  }
+  .crying .t1 { animation: weep 1.4s infinite ease-in; }
+  .crying .t2 { animation: weep 1.4s infinite ease-in 0.7s; }
+  #whisper {
+    position: fixed; bottom: 14px; right: 18px;
+    font-size: 11px; letter-spacing: 3px;
+    color: #070707; user-select: text;
+  }
+  #whisper::selection { background: #1a1a1a; color: #555555; }
+  #fail-screen {
+    position: fixed; inset: 0; background: #000000;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 30px; z-index: 50;
+  }
+  #fail-screen h1 {
+    font-weight: 300; font-size: 22px; letter-spacing: 4px;
+    line-height: 1.8; color: #ffffff; max-width: 720px; text-transform: uppercase;
+  }
+  #fail-screen span {
+    display: block; margin-top: 28px;
+    font-size: 28px; letter-spacing: 10px; color: #888888;
+  }
+  .crashed {
+    filter: invert(1) contrast(300%);
+    transform: scaleY(0.005);
+    transition: transform 0.15s ease-in;
+  }
+</style>
+</head>
+<body>
+
+  <div id="top-panel">
+    <input type="text" id="answer-input" autocomplete="off" spellcheck="false" autofocus>
+    <div id="timer">05:30</div>
+  </div>
+
+  
+    <svg id="beast" viewBox="0 0 330.1 330.1" xmlns="http://w3.org">
+      <g stroke="#e0e0e0" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 142 115 C 110 40, 35 65, 55 135 C 70 185, 125 165, 134 148" stroke-width="4.5"/>
+        <path d="M 136 118 C 112 58, 52 78, 68 132 C 80 170, 120 156, 131 146" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M 118 76 L 124 84 M 96 72 L 104 82 M 74 84 L 85 92 M 60 108 L 73 112 M 62 134 L 74 132 M 80 156 L 88 146 M 106 162 L 110 151" stroke-width="1.2"/>
+        <path d="M 188 115 C 220 40, 295 65, 275 135 C 260 185, 205 165, 196 148" stroke-width="4.5"/>
+        <path d="M 194 118 C 218 58, 278 78, 262 132 C 250 170, 210 156, 199 146" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <path d="M 212 76 L 206 84 M 234 72 L 226 82 M 256 84 L 245 92 M 270 108 L 257 112 M 268 134 L 256 132 M 250 156 L 242 146 M 224 162 L 220 151" stroke-width="1.2"/>
+        <path d="M 132 132 Q 92 135 88 152 Q 112 155 133 144" stroke-width="2"/>
+        <path d="M 198 132 Q 238 135 242 152 Q 218 155 197 144" stroke-width="2"/>
+        <path d="M 140 114 L 165 106 L 190 114 L 198 148 L 186 195 L 175 232 L 165 240 L 155 232 L 144 195 L 132 148 Z" stroke-width="2.5" fill="#050505"/>
+        <path d="M 165 106 L 165 215" stroke-width="1" stroke-opacity="0.6"/>
+        <path d="M 148 122 L 158 175 M 182 122 L 172 175" stroke-width="1" stroke-opacity="0.5"/>
+        <path d="M 144 195 L 158 212 M 186 195 L 172 212" stroke-width="1.2"/>
+        <path d="M 134 148 L 143 153 L 139 161 M 143 153 L 149 150" stroke-width="1.2"/>
+        <path d="M 196 148 L 187 153 L 191 161 M 187 153 L 181 150" stroke-width="1.2"/>
+        <ellipse cx="146" cy="158" rx="8" ry="5" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+        <rect x="141" y="156.8" width="10" height="2.4" fill="#ffffff" stroke="none"/>
+        <ellipse cx="184" cy="158" rx="8" ry="5" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+        <rect x="179" y="156.8" width="10" height="2.4" fill="#ffffff" stroke="none"/>
+        <path d="M 157 218 L 162 223 M 173 218 L 168 223" stroke-width="1.8"/>
+        <path d="M 156 231 Q 165 228 174 231" stroke-width="1.5"/>
+        <path d="M 158 239 L 154 268 L 161 258 L 165 282 L 169 258 L 176 268 L 172 239" stroke-width="1.5"/>
+      </g>
+      <circle class="tear t1" cx="144" cy="164" r="2.2"/>
+      <circle class="tear t2" cx="147" cy="164" r="1.8"/>
+      <circle class="tear t1" cx="186" cy="164" r="2.2"/>
+      <circle class="tear t2" cx="183" cy="164" r="1.8"/>
+    </svg>
+  </div>
+
+  <div id="whisper" title="0xCE5">3301</div>
+
+  <div id="fail-screen">
+    <h1>Вы слепы, ничтожны и не достойны даже взгляда.<br>Ваши умы слишком слабы, чтобы вместить истину.</h1>
+    <span>ГОРДЫНЯ</span>
+  </div>
+
+<script>
+  const WORDS = new Set([
+    "ГОРДЫНЯ", "ГРЕХ", "ГОРДОСТЬ", "ТЩЕСЛАВИЕ",
+    "ВЫСОКОМЕРИЕ", "САМОМНЕНИЕ", "БОГОХУЛЬСТВО",
+    "СВЯТОТАТСТВО", "ЕРЕСЬ", "ЖЕСТОКОСТЬ", "БЕСЧИНСТВО"
+  ]);
+
+  const panel = document.getElementById('top-panel');
+  const input = document.getElementById('answer-input');
+  const timerEl = document.getElementById('timer');
+  const beast = document.getElementById('beast');
+  const failEl = document.getElementById('fail-screen');
+
+  let left = 330;
+  let interval = null;
+  let solved = false;
+  let finished = false;
+
+  function crash() {
+    if (finished) return;
+    finished = true;
+    document.body.classList.add('crashed');
+    setTimeout(() => {
+      try { window.close(); } catch (e) {}
+      document.documentElement.innerHTML = '';
+      window.location.replace('about:blank');
+    }, 250);
+  }
+
+  function fmt(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function startTimer() {
+    panel.classList.add('visible');
+    input.focus();
+    interval = setInterval(() => {
+      if (solved) return;
+      left--;
+      timerEl.textContent = fmt(left);
+      if (left <= 0) {
+        clearInterval(interval);
+        panel.style.display = 'none';
+        failEl.style.display = 'flex';
+        setTimeout(crash, 5000);
+      }
+    }, 1000);
+  }
+
+  function win() {
+    solved = true;
+    clearInterval(interval);
+    input.disabled = true;
+    timerEl.style.color = '#ffffff';
+    beast.classList.add('trembling', 'crying');
+    setTimeout(crash, 4500);
+  }
+function verify() {
+    if (solved || finished) return false;
+    const v = input.value.trim().toUpperCase().replace(/Ё/g, 'Е');
+    if (WORDS.has(v)) {
+      win();
+      return true;
+    }
+    return false;
+  }
+
+  input.addEventListener('input', verify);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !verify()) {
+      input.value = '';
+    }
+  });
+
+  setTimeout(startTimer, 60000);
+</script>
+</body>
+</html>
